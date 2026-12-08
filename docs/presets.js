@@ -1,13 +1,12 @@
 /**
- * SDI · Studio Forge — Core Data, Presets & Monetization Engine
- * Generates full C# WPF (.NET 10 / .NET 8) Visual Studio projects as downloadable ZIPs
- * + ГОСТ 7.32-2017 Explanatory Note reports + Interactive Live Simulator.
+ * WPF Studio Forge — demo domain presets and browser-side simulator data.
+ * Exported projects and reports are learning starters that should be reviewed and adapted.
  */
 
 window.SDI_PRESETS = {
   rpg: {
     id: "rpg",
-    badge: "Хит сдачи РПМ / СДИ",
+    badge: "Интерактивный учебный сценарий",
     title: "Редактор и магазин персонажей",
     subtitle: "Управление отрядом героев, прокачка характеристик и покупка новых бойцов",
     entitySingular: "Персонаж",
@@ -181,16 +180,5 @@ window.SDI_THEMES = {
     good: "#16A34A",
     gold: "#D97706",
     danger: "#DC2626"
-  }
-};
-
-window.SELLER_CONFIG = {
-  brandName: "WPF & Курсовые за 15 минут · Studio Zanime08",
-  telegramHandle: "@Zanime08",
-  githubRepoUrl: "https://github.com/Zanime08/Sdi",
-  prices: {
-    readyZip: 790,
-    customVariant: 1490,
-    turnkeyWithReport: 2490
   }
 };

@@ -1033,3 +1033,57 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* Clear pricing and checkout status for the self-serve learning product. */
+.checkout-notice,
+.responsible-use {
+  max-width: 860px;
+  margin: 22px auto 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.checkout-notice {
+  color: var(--text);
+  background: rgba(255, 179, 71, 0.08);
+  border-color: rgba(255, 179, 71, 0.28);
+}
+.responsible-use {
+  border-style: dashed;
+}
+.price-card [data-checkout-key]:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+  filter: saturate(.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 300;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}

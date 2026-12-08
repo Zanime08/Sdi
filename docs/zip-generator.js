@@ -1,6 +1,6 @@
 /**
- * Zero-dependency ZIP Archive Writer (PKZIP Store format + CRC32 + UTF-8 filenames)
- * + Full C# WPF (.NET 10 / .NET 8) Solution Generator + ГОСТ 7.32-2017 Report Builder
+ * Zero-dependency ZIP writer and client-side WPF learning-project exporter.
+ * The generated report is an editable study draft, not a standards-compliance guarantee.
  */
 
 (function () {
@@ -127,7 +127,80 @@
   }
 
   function escapeCs(str) {
-    return String(str ?? "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    return String(str ?? "")
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\r/g, "\\r")
+      .replace(/\n/g, "\\n")
+      .replace(/\t/g, "\\t")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  }
+
+  function normalizeBuildConfig(input) {
+    if (!input || typeof input !== "object") throw new Error("Не удалось прочитать настройки проекта.");
+    const cleanText = (value, fallback, max) => {
+      const text = String(value ?? fallback).replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+      if (!text || text.length > max) throw new Error(`Текст должен содержать от 1 до ${max} символов.`);
+      return text;
+    };
+    const cleanOptionalText = (value, max) => {
+      const text = String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+      if (text.length > max) throw new Error(`Описание не должно превышать ${max} символов.`);
+      return text;
+    };
+    const projectName = String(input.projectName ?? "SdiStudioApp").trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(projectName)) {
+      throw new Error("Имя проекта: латинская буква или _, затем до 63 букв, цифр и _.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(window.SDI_PRESETS, input.preset?.id)) {
+      throw new Error("Выберите один из доступных учебных сценариев.");
+    }
+    const preset = window.SDI_PRESETS[input.preset.id];
+    const themeKey = Object.keys(window.SDI_THEMES).find((key) => window.SDI_THEMES[key] === input.theme);
+    if (!themeKey) throw new Error("Выберите одну из доступных цветовых тем.");
+    const targetFramework = String(input.targetFramework ?? "net10.0-windows");
+    if (!["net8.0-windows", "net10.0-windows"].includes(targetFramework)) {
+      throw new Error("Выберите поддерживаемую версию .NET.");
+    }
+    if (!Array.isArray(input.items) || input.items.length > 100) {
+      throw new Error("В одном проекте допускается не более 100 карточек.");
+    }
+    const numeric = (value, field) => {
+      const number = Number(value);
+      if (!Number.isSafeInteger(number) || number < 0 || number > 1000000) {
+        throw new Error(`Поле «${field}» должно быть целым числом от 0 до 1 000 000.`);
+      }
+      return number;
+    };
+    const items = input.items.map((item) => {
+      if (!item || typeof item !== "object") throw new Error("Некорректная карточка.");
+      const color = String(item.color ?? "#FFB347");
+      if (!/^#[\da-f]{6}$/i.test(color)) throw new Error("Цвет карточки задан неверно.");
+      return {
+        id: cleanText(item.id, "item", 80),
+        name: cleanText(item.name, "Запись", 80),
+        role: cleanText(item.role, "Категория", 80),
+        desc: cleanOptionalText(item.desc, 600),
+        level: numeric(item.level, "уровень"),
+        s1: numeric(item.s1, "характеристика"),
+        s2: numeric(item.s2, "характеристика"),
+        s3: numeric(item.s3, "характеристика"),
+        s4: numeric(item.s4, "характеристика"),
+        price: numeric(item.price, "цена"),
+        owned: Boolean(item.owned),
+        color
+      };
+    });
+    return {
+      projectName,
+      studentName: cleanText(input.studentName, "Студент", 100),
+      groupName: cleanText(input.groupName, "Группа", 60),
+      universityName: cleanText(input.universityName, "Университет / колледж", 140),
+      preset,
+      theme: window.SDI_THEMES[themeKey],
+      targetFramework,
+      items
+    };
   }
 
   // Generate a clean PNG icon directly on an offscreen canvas so every exported ZIP has real PNG assets!
@@ -197,9 +270,9 @@
     return new Uint8Array(buf);
   }
 
-  function buildGostReportHtml(config) {
+  function buildGostReportHtml(input) {
+    const config = normalizeBuildConfig(input);
     const {
-      projectName,
       studentName,
       groupName,
       universityName,
@@ -217,7 +290,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Пояснительная записка — ${escapeXml(preset.title)}</title>
+<title>Учебный черновик отчёта — ${escapeXml(preset.title)}</title>
 <style>
   @page { size: A4; margin: 20mm 15mm 20mm 30mm; }
   body { font-family: "Times New Roman", Times, serif; font-size: 14pt; line-height: 1.5; color: #000; max-width: 210mm; margin: 0 auto; padding: 20px; background: #fff; }
@@ -237,14 +310,16 @@
 </head>
 <body>
   <div class="print-bar">
-    <span>Готовый отчёт по ГОСТ 7.32-2017 (можно сохранить в PDF через Печать или открыть в MS Word)</span>
-    <button onclick="window.print()">Скачать PDF / Печать</button>
+    <span>Учебный черновик. Для печати выберите команду браузера «Печать» или нажмите Ctrl+P; проверьте требования курса.</span>
   </div>
+  <p class="no-indent" style="border:1px solid #9a6b00;padding:10px;background:#fff8dc;font-family:Arial,sans-serif;font-size:11pt;">
+    Это автоматически созданный учебный черновик, а не удостоверение соответствия ГОСТ или правилам конкретного курса. Проверьте методичку, перепишите описание под фактически выполненную работу и добавьте собственные тесты и выводы.
+  </p>
 
   <div class="title-page">
     <div>
-      <div style="font-weight:bold; text-transform:uppercase;">${escapeXml(universityName || "Министерство науки и высшего образования РФ")}</div>
-      <div style="margin-top:8pt;">Кафедра информационных систем и программной инженерии</div>
+      <div style="font-weight:bold; text-transform:uppercase;">${escapeXml(universityName || "Укажите учебную организацию при необходимости")}</div>
+      <div style="margin-top:8pt;">Курс / дисциплина: укажите по требованиям вашей программы</div>
     </div>
 
     <div>
@@ -263,12 +338,12 @@
     <div>${year} г.</div>
   </div>
 
-  <h1>1. Постановка задачи и анализ требований</h1>
-  <p>Целью работы является проектирование и программная реализация настольного приложения с архитектурой SDI (Single Document Interface — однодокументный интерфейс) на языке программирования C# с использованием подсистемы Windows Presentation Foundation (WPF, целевая платформа <b>${escapeXml(targetFramework)}</b>).</p>
-  <p>Предметная область разрабатываемого программного модуля — <b>«${escapeXml(preset.title)}»</b> (${escapeXml(preset.subtitle)}). Приложение должно функционировать в разрешении 1920×1080 пикселей, иметь вертикальную левую панель графических команд-логотипов и единую рабочую область навигации (<code>Frame</code>), обеспечивать разделение цветовой палитры и ресурсных стилей по отдельным словарям XAML.</p>
+  <h1>1. Цель и требования к собственной реализации</h1>
+  <p>Этот раздел — стартовая заметка для самостоятельной работы, а не подтверждение выполнения требований. Уточните цель, целевую платформу (<b>${escapeXml(targetFramework)}</b>) и условия запуска в собственной формулировке.</p>
+  <p>Выбранный пример предметной области — <b>«${escapeXml(preset.title)}»</b> (${escapeXml(preset.subtitle)}). Проверьте, какие функции и ограничения действительно реализованы в экспортированном коде, и сопоставьте их с заданием курса.</p>
 
-  <h1>2. Архитектура SDI-приложения и структура модулей</h1>
-  <p>Программный продукт построен по модульному принципу с разделением представления (XAML), словарей визуальных ресурсов и сервиса управления данными:</p>
+  <h1>2. Карта файлов для изучения</h1>
+  <p>Ниже приведены примеры файлов экспортируемой заготовки. Откройте их, проверьте обязанности каждого модуля и исправьте таблицу, если фактическая структура отличается:</p>
   <table>
     <thead>
       <tr><th>Модуль / Файл</th><th>Назначение в архитектуре проекта</th></tr>
@@ -284,8 +359,8 @@
     </tbody>
   </table>
 
-  <h1>3. Информационная модель и тестовый набор данных</h1>
-  <p>В ходе тестирования программного модуля сформирована база объектов предметной области (${owned.length} ед. в основном списке и ${shop.length} ед. в витрине закупки):</p>
+  <h1>3. Демонстрационные данные</h1>
+  <p>Эти значения входят в выбранный шаблон (${owned.length} записей в основном списке и ${shop.length} в витрине). Опишите тесты, которые вы действительно выполнили, вместо того чтобы считать наличие демоданных доказательством тестирования:</p>
   <table>
     <thead>
       <tr>
@@ -325,18 +400,18 @@
     <SolidColorBrush x:Key="BrushAccent" Color="{StaticResource ColorAccent}"/>
 </ResourceDictionary>`)}</pre>
 
-  <h1>5. Выводы по работе</h1>
-  <p>В результате выполнения работы спроектировано, протестировано и отлажено настольное SDI-приложение «${escapeXml(preset.title)}» на платформе C# / WPF (${escapeXml(targetFramework)}). Реализованы все требования технического задания: модульная организация XAML-ресурсов, навигация внутри единого окна без порождения дочерних диалоговых окон, фильтрация данных и интерактивная покупка объектов.</p>
+  <h1>5. Ваши результаты и оставшиеся вопросы</h1>
+  <p>Опишите собственные изменения: какие файлы вы изучили/изменили, какие проверки запустили, что получилось и что осталось ограничением. Удалите утверждения, которые вы не можете подтвердить выполненным кодом и тестами. Сверьте формат и правила оформления с преподавателем.</p>
 </body>
 </html>`;
   }
 
-  async function generateWpfProjectZip(config) {
+  async function generateWpfProjectZip(input) {
+    const config = normalizeBuildConfig(input);
     const {
       projectName = "SdiStudioApp",
       studentName = "Студент",
-      groupName = "ИСиП",
-      universityName = "Университет / Колледж",
+      groupName = "Учебная группа",
       preset,
       theme,
       targetFramework = "net10.0-windows",
@@ -908,7 +983,7 @@ namespace ${safeNs}
     // 10. README & ГОСТ Report inside ZIP
     zip.addTextFile(
       `${safeNs}/README.md`,
-      `# ${preset.title} (SDI · WPF C#)\n\nГотовый проект Visual Studio (${targetFramework}).\n\n- Разрешение окна: **1920 × 1080**\n- Левая панель графических команд + единый \`Frame\`\n- Отдельный словарь палитры \`Palette.xaml\` и стилей \`MainWindowResources.xaml\`\n- Разработчик / Студент: **${studentName}** (${groupName})\n\n## Запуск\nОткройте \`${safeNs}.slnx\` или \`${safeNs}.csproj\` в Visual Studio 2022/2026 и нажмите **F5**.\n`
+      `# ${preset.title} (SDI · WPF C#)\n\nУчебный стартовый проект Visual Studio для самостоятельного изучения (${targetFramework}).\n\n- Демонстрационное окно SDI и единый \`Frame\`\n- Отдельный словарь палитры \`Palette.xaml\` и стилей \`MainWindowResources.xaml\`\n- Учебные данные: **${studentName}** (${groupName})\n\n## Запуск\nОткройте \`${safeNs}.slnx\` или \`${safeNs}.csproj\` в установленной версии Visual Studio, совместимой с выбранным .NET SDK, восстановите зависимости и выполните Build. Версия SDK должна соответствовать \`${targetFramework}\`.\n\nЭтот экспорт — учебная заготовка. Проверьте сборку, требования курса, содержимое документации и все изменения перед использованием.\n`
     );
 
     zip.addTextFile(

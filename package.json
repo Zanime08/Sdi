@@ -1,0 +1,19 @@
+{
+  "name": "wpf-studio-forge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/dev-server.mjs",
+    "test": "python3 tests/verify_project.py",
+    "lint": "eslint docs/*.js server/*.mjs",
+    "format:check": "prettier --check docs/checkout-config.js server/dev-server.mjs eslint.config.mjs package.json",
+    "pack:learning": "python3 scripts/package_learning_pack.py"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}

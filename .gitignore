@@ -4,6 +4,10 @@ obj/
 *.user
 .vs/
 
+## Node.js dependencies and generated learning-pack archives
+node_modules/
+build/
+
 ## Local dev & test virtual environments
 .venv/
 __pycache__/

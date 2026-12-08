@@ -8,16 +8,15 @@
     themeKey: "obsidian",
     targetFramework: "net10.0-windows",
     projectName: "SdiCharacterStudio",
-    studentName: "Иванов И.И.",
-    groupName: "ИСиП-31",
-    universityName: "Колледж / Университет информационных технологий",
+    studentName: "Учащийся",
+    groupName: "Учебная группа",
+    universityName: "Учебная организация",
     activeTab: "list",
     searchQuery: "",
     roleFilter: "ALL",
     balance: 6500,
     items: [],
-    editingId: null,
-    selectedPlan: null
+    editingId: null
   };
 
   function cloneItems(preset) {
@@ -347,7 +346,7 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:var(--sim-card); border:1px solid var(--sim-border); padding:18px; border-radius:16px;">
         <div class="field">
           <label>Наименование</label>
-          <input id="edName" value="${escapeHtml(model.name)}" />
+          <input id="edName" maxlength="80" required value="${escapeHtml(model.name)}" />
         </div>
         <div class="field">
           <label>Категория / Класс</label>
@@ -357,31 +356,31 @@
         </div>
         <div class="field">
           <label>Уровень / Индекс</label>
-          <input id="edLevel" type="number" value="${model.level}" />
+          <input id="edLevel" type="number" min="1" max="999" value="${model.level}" />
         </div>
         <div class="field">
           <label>Стоимость (${escapeHtml(preset.currencySymbol)})</label>
-          <input id="edPrice" type="number" value="${model.price}" />
+          <input id="edPrice" type="number" min="0" max="1000000" value="${model.price}" />
         </div>
         <div class="field">
           <label>${escapeHtml(preset.statLabels[0])}</label>
-          <input id="edS1" type="number" value="${model.s1}" />
+          <input id="edS1" type="number" min="0" max="1000000" value="${model.s1}" />
         </div>
         <div class="field">
           <label>${escapeHtml(preset.statLabels[1])}</label>
-          <input id="edS2" type="number" value="${model.s2}" />
+          <input id="edS2" type="number" min="0" max="1000000" value="${model.s2}" />
         </div>
         <div class="field">
           <label>${escapeHtml(preset.statLabels[2])}</label>
-          <input id="edS3" type="number" value="${model.s3}" />
+          <input id="edS3" type="number" min="0" max="1000000" value="${model.s3}" />
         </div>
         <div class="field">
           <label>${escapeHtml(preset.statLabels[3])}</label>
-          <input id="edS4" type="number" value="${model.s4}" />
+          <input id="edS4" type="number" min="0" max="1000000" value="${model.s4}" />
         </div>
         <div class="field" style="grid-column:1 / -1;">
           <label>Краткое описание</label>
-          <input id="edDesc" value="${escapeHtml(model.desc)}" />
+          <input id="edDesc" maxlength="600" value="${escapeHtml(model.desc)}" />
         </div>
         <div class="field" style="grid-column:1 / -1;">
           <label>Раздел назначения</label>
@@ -398,16 +397,25 @@
     `;
 
     frame.querySelector("#btnSaveEntity")?.addEventListener("click", () => {
+      const numericFields = ["edLevel", "edPrice", "edS1", "edS2", "edS3", "edS4"];
+      const parsed = Object.fromEntries(numericFields.map((id) => [id, Number(document.getElementById(id).value)]));
+      if (!document.getElementById("edName").value.trim() || document.getElementById("edName").value.length > 80 ||
+          document.getElementById("edDesc").value.length > 600 ||
+          Object.values(parsed).some((value) => !Number.isSafeInteger(value) || value < 0 || value > 1000000) ||
+          parsed.edLevel < 1 || parsed.edLevel > 999) {
+        showToast("Проверьте название, описание и числовые поля (целые числа в допустимом диапазоне).");
+        return;
+      }
       const updated = {
         id: existing ? existing.id : "custom_" + Date.now(),
         name: document.getElementById("edName").value.trim() || "Объект",
         role: document.getElementById("edRole").value,
-        level: Number(document.getElementById("edLevel").value) || 1,
-        price: Number(document.getElementById("edPrice").value) || 500,
-        s1: Number(document.getElementById("edS1").value) || 100,
-        s2: Number(document.getElementById("edS2").value) || 100,
-        s3: Number(document.getElementById("edS3").value) || 100,
-        s4: Number(document.getElementById("edS4").value) || 100,
+        level: parsed.edLevel,
+        price: parsed.edPrice,
+        s1: parsed.edS1,
+        s2: parsed.edS2,
+        s3: parsed.edS3,
+        s4: parsed.edS4,
         desc: document.getElementById("edDesc").value.trim(),
         owned: document.getElementById("edOwned").value === "true",
         color: existing?.color || "#FFB347"
@@ -479,8 +487,8 @@
 
   function gatherBuildConfig() {
     state.projectName = document.getElementById("inpProjectName")?.value.trim() || "SdiStudioApp";
-    state.studentName = document.getElementById("inpStudent")?.value.trim() || "Иванов И.И.";
-    state.groupName = document.getElementById("inpGroup")?.value.trim() || "ИСиП-31";
+    state.studentName = document.getElementById("inpStudent")?.value.trim() || "Учащийся";
+    state.groupName = document.getElementById("inpGroup")?.value.trim() || "Учебная группа";
     state.targetFramework = document.getElementById("selFramework")?.value || "net10.0-windows";
     state.themeKey = document.getElementById("selTheme")?.value || "obsidian";
 
@@ -511,49 +519,59 @@
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       showToast(`Архив ${a.download} успешно скачан!`);
     } catch (err) {
-      console.error(err);
-      showToast("Ошибка сборки архива: " + err.message);
+      showToast(err instanceof Error ? err.message : "Не удалось собрать ZIP. Проверьте поля и попробуйте ещё раз.");
     }
   }
 
   function triggerGostPreview() {
-    const cfg = gatherBuildConfig();
-    const html = window.SdiGeneratorEngine.buildGostReportHtml(cfg);
-    const win = window.open("", "_blank");
-    if (win) {
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-    } else {
-      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Отчет_ГОСТ_${cfg.projectName}.html`;
-      a.click();
+    try {
+      const cfg = gatherBuildConfig();
+      const html = window.SdiGeneratorEngine.buildGostReportHtml(cfg);
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Не удалось создать учебный черновик.");
     }
   }
 
-  function openOrderModal(planTitle, priceRub) {
-    state.selectedPlan = { planTitle, priceRub };
-    document.getElementById("modalPlanTitle").textContent = `${planTitle} — ${priceRub} ₽`;
-    updateOrderMessagePreview();
-    document.getElementById("orderModal").classList.add("open");
+  function resolveCheckoutUrl(key) {
+    const value = window.SDI_CHECKOUT_LINKS?.[key];
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+      const url = new URL(value);
+      const allowedHost = url.hostname === "gumroad.com" || url.hostname.endsWith(".gumroad.com");
+      if (url.protocol !== "https:" || !allowedHost || !url.pathname.startsWith("/l/")) return null;
+      return url.href;
+    } catch {
+      return null;
+    }
   }
 
-  function updateOrderMessagePreview() {
-    const cfg = gatherBuildConfig();
-    const customTask = document.getElementById("ordCustomTask")?.value.trim() || cfg.preset.title;
-    const deadline = document.getElementById("ordDeadline")?.value || "Сегодня (срочно за 1 час)";
-    const text =
-      `Привет! Хочу заказать проект C# WPF:\n` +
-      `• Тариф: ${state.selectedPlan?.planTitle || "Практика Под ключ"} (${state.selectedPlan?.priceRub || 1490} ₽)\n` +
-      `• Тема: ${customTask}\n` +
-      `• Платформа: ${cfg.targetFramework}, тема: ${cfg.theme.name}\n` +
-      `• ФИО и группа: ${cfg.studentName} (${cfg.groupName})\n` +
-      `• Срок: ${deadline}`;
-    const preview = document.getElementById("ordPreviewText");
-    if (preview) preview.value = text;
+  function setupCheckout() {
+    const buttons = [...document.querySelectorAll("[data-checkout-key]")];
+    let ready = 0;
+    buttons.forEach((button) => {
+      const url = resolveCheckoutUrl(button.dataset.checkoutKey);
+      button.disabled = !url;
+      button.setAttribute("aria-disabled", String(!url));
+      if (!url) {
+        button.title = "Checkout не настроен. Смотрите инструкцию в README.";
+        return;
+      }
+      ready += 1;
+      button.addEventListener("click", () => { window.location.assign(url); });
+    });
+    const notice = document.getElementById("checkoutNotice");
+    if (notice && ready === buttons.length && ready > 0) {
+      notice.textContent = "Платёж откроется на защищённой странице Gumroad. Перед покупкой проверьте состав и условия возврата, указанные продавцом.";
+    } else if (notice && ready > 0) {
+      notice.textContent = "Доступна одна платёжная ссылка; остальные наборы пока не настроены.";
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -585,26 +603,7 @@
     document.getElementById("btnOpenGostHero")?.addEventListener("click", triggerGostPreview);
     document.getElementById("btnOpenGostBar")?.addEventListener("click", triggerGostPreview);
 
-    document.querySelectorAll("[data-order-plan]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openOrderModal(btn.dataset.orderPlan, btn.dataset.orderPrice);
-      });
-    });
-
-    document.getElementById("btnCloseModal")?.addEventListener("click", () => {
-      document.getElementById("orderModal").classList.remove("open");
-    });
-
-    ["ordCustomTask", "ordDeadline"].forEach((id) => {
-      document.getElementById(id)?.addEventListener("input", updateOrderMessagePreview);
-    });
-
-    document.getElementById("btnCopyOrder")?.addEventListener("click", async () => {
-      const txt = document.getElementById("ordPreviewText").value;
-      await navigator.clipboard.writeText(txt);
-      showToast("Текст заявки скопирован!");
-    });
-
+    setupCheckout();
     loadPreset("rpg");
   });
 })();

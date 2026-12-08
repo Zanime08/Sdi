@@ -7,7 +7,6 @@ Comprehensive automated verification suite for:
    (verifying valid PKZIP headers, CRC32 entries, UTF-8 filenames, valid XML inside generated XAML).
 """
 
-import os
 import re
 import subprocess
 import sys
@@ -149,7 +148,19 @@ vm.runInContext(fs.readFileSync('docs/zip-generator.js', 'utf8'), sandbox);
     assert(html.includes('ОТЧЁТ ПО ПРАКТИЧЕСКОЙ РАБОТЕ'));
     assert(html.includes(preset.title));
   }
-  console.log('  ✓ All 5 presets produced valid PKZIP archives and ГОСТ 7.32 reports!');
+  const preset = sandbox.window.SDI_PRESETS.rpg;
+  const base = {
+    projectName: 'SafeProject', studentName: '<img src=x onerror=alert(1)>', groupName: 'Group',
+    universityName: 'University', preset, theme: sandbox.window.SDI_THEMES.obsidian,
+    targetFramework: 'net10.0-windows', items: preset.items
+  };
+  const report = sandbox.window.SdiGeneratorEngine.buildGostReportHtml(base);
+  assert(!report.includes('<img src=x'), 'User fields must be escaped in generated HTML');
+  assert(report.includes('&lt;img src=x'), 'Escaped text should remain visible');
+  assert.throws(() => sandbox.window.SdiGeneratorEngine.buildGostReportHtml({ ...base, projectName: '../unsafe' }), /Имя проекта/);
+  assert.throws(() => sandbox.window.SdiGeneratorEngine.buildGostReportHtml({ ...base, targetFramework: 'net999.0-windows' }), /поддерживаемую версию/);
+  assert.throws(() => sandbox.window.SdiGeneratorEngine.buildGostReportHtml({ ...base, items: new Array(101).fill(preset.items[0]) }), /100 карточек/);
+  console.log('  ✓ All 5 presets produced valid ZIPs; HTML escaping and export validation verified!');
 })().catch(err => { console.error(err); process.exit(1); });
 """
     res = subprocess.run(["node", "-e", node_test], cwd=ROOT, capture_output=True, text=True)
@@ -185,26 +196,29 @@ vm.runInContext(fs.readFileSync('docs/zip-generator.js', 'utf8'), sandbox);
 (async () => {
   const p = sandbox.window.SDI_PRESETS.rpg;
   const blob = await sandbox.window.SdiGeneratorEngine.generateWpfProjectZip({
-    projectName: 'SdiRpgDemo', studentName: 'Иванов И.И.', groupName: 'ИСиП-31',
-    preset: p, theme: sandbox.window.SDI_THEMES.obsidian, targetFramework: 'net10.0-windows', items: p.items
+    projectName: 'SdiRpgDemo', studentName: 'Учащийся', groupName: 'Учебная группа',
+    preset: p, theme: sandbox.window.SDI_THEMES.obsidian, targetFramework: 'net10.0-windows',
+    items: p.items.map((item, index) => index === 0 ? { ...item, desc: 'line one' + String.fromCharCode(10) + 'Injected code' } : item)
   });
-  fs.writeFileSync('/tmp/test_sdi_export.zip', Buffer.from(await blob.arrayBuffer()));
+  fs.writeFileSync('build/test_sdi_export.zip', Buffer.from(await blob.arrayBuffer()));
 })();
 """
+    (ROOT / "build").mkdir(exist_ok=True)
     subprocess.run(["node", "-e", node_dump], cwd=ROOT, check=True)
     import zipfile
-    with zipfile.ZipFile("/tmp/test_sdi_export.zip", "r") as zf:
+    with zipfile.ZipFile(ROOT / "build" / "test_sdi_export.zip", "r") as zf:
         bad = zf.testzip()
         assert bad is None, f"CRC mismatch in generated zip on entry {bad}"
         names = zf.namelist()
         assert "SdiRpgDemo/SdiRpgDemo.csproj" in names
         assert "SdiRpgDemo/MainWindow.xaml" in names
+        source = zf.read("SdiRpgDemo/DataStore.cs").decode("utf-8-sig")
+        assert 'Description = "line one Injected code"' in source, "Control characters should be normalized before code generation"
         for name in names:
             if name.endswith((".xaml", ".csproj", ".slnx")):
                 raw_bytes = zf.read(name)
                 text = raw_bytes.decode("utf-8-sig")
                 ET.fromstring(text)
-    os.remove("/tmp/test_sdi_export.zip")
     print("  ✓ Standard zipfile CRC check & XML validation of all generated XAML/.csproj files passed!")
 
 
