@@ -10,158 +10,214 @@
       Title="Магазин персонажей">
 
     <Page.Resources>
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushCard}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="22"/>
-            <Setter Property="Margin" Value="16"/>
-            <Setter Property="Width" Value="480"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/MainWindowResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <Style x:Key="PageTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="40"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BrushCard}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="18"/>
+                <Setter Property="Padding" Value="24"/>
+                <Setter Property="Margin" Value="14"/>
+                <Setter Property="Width" Value="470"/>
+            </Style>
 
-        <Style x:Key="PageSubtitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
-        </Style>
+            <Style x:Key="PageTitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter Property="FontSize" Value="38"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+            </Style>
 
-        <Style x:Key="CharName" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="26"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
+            <Style x:Key="PageSubtitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Margin" Value="0,4,0,0"/>
+            </Style>
 
-        <Style x:Key="CharClass" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
-            <Setter Property="FontSize" Value="17"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
-        </Style>
-
-        <Style x:Key="PriceText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushGold}"/>
-            <Setter Property="FontSize" Value="30"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,8,0,0"/>
-        </Style>
-
-        <!-- Кнопка «Купить» -->
-        <Style x:Key="BuyButton" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource BrushAccent}"/>
-            <Setter Property="Foreground" Value="{DynamicResource BrushBgApp}"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Padding" Value="10,8"/>
-            <Setter Property="Margin" Value="0,12,0,0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="10"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource BrushGood}"/>
-                </Trigger>
-                <Trigger Property="IsPressed" Value="True">
-                    <Setter Property="Opacity" Value="0.7"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+            <Style x:Key="BuyButton" TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource BrushAccent}"/>
+                <Setter Property="Foreground" Value="#12121A"/>
+                <Setter Property="FontSize" Value="17"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Padding" Value="12,10"/>
+                <Setter Property="Margin" Value="0,14,0,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="10"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource BrushGood}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
     </Page.Resources>
 
-    <!-- Контент разбит на фреймы (сетка) -->
-    <Grid Margin="40">
+    <Grid Margin="36,28,36,28">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Фрейм-заголовок -->
-        <StackPanel Grid.Row="0" Margin="8,8,8,18">
-            <TextBlock Text="Магазин персонажей" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Персонажи, доступные для покупки" Style="{StaticResource PageSubtitle}"/>
-        </StackPanel>
+        <!-- Заголовок и текущий баланс -->
+        <Grid Grid.Row="0" Margin="8,4,8,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- Фрейм с карточками для покупки -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="1.2 Магазин персонажей" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="TxtShopSubtitle"
+                           Text="Приобретайте редких героев в свой отряд за кристаллы ◊"
+                           Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
 
-                <!-- На продажу 1 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
-                            <Ellipse Fill="{DynamicResource BrushAccent2}"/>
-                            <TextBlock Text="С" Foreground="White" FontSize="46" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Селестия" Style="{StaticResource CharName}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        <TextBlock Text="Целитель · ур. 35" Style="{StaticResource CharClass}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="1 200 ◊" Style="{StaticResource PriceText}"/>
-                        <Button Style="{StaticResource BuyButton}" Content="Купить"/>
-                    </StackPanel>
-                </Border>
+            <Border Grid.Column="1"
+                    Padding="18,10"
+                    CornerRadius="12"
+                    Background="{DynamicResource BrushCard}"
+                    BorderBrush="{DynamicResource BrushCardBorder}"
+                    BorderThickness="1">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Доступно: "
+                               Foreground="{DynamicResource BrushTextMuted}"
+                               FontSize="16" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtShopBalance"
+                               Text="6 500 ◊"
+                               Foreground="{DynamicResource BrushGold}"
+                               FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
 
-                <!-- На продажу 2 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
-                            <Ellipse Fill="{DynamicResource BrushDanger}"/>
-                            <TextBlock Text="К" Foreground="White" FontSize="46" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Кратос" Style="{StaticResource CharName}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        <TextBlock Text="Танк · ур. 50" Style="{StaticResource CharClass}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="2 400 ◊" Style="{StaticResource PriceText}"/>
-                        <Button Style="{StaticResource BuyButton}" Content="Купить"/>
-                    </StackPanel>
-                </Border>
+        <!-- Строка поиска и статус покупки -->
+        <Grid Grid.Row="1" Margin="8,0,8,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="420"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-                <!-- На продажу 3 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
-                            <Ellipse Fill="{DynamicResource BrushGood}"/>
-                            <TextBlock Text="И" Foreground="{DynamicResource BrushBgApp}" FontSize="46" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Игнис" Style="{StaticResource CharName}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        <TextBlock Text="Огнестрел · ур. 33" Style="{StaticResource CharClass}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="980 ◊" Style="{StaticResource PriceText}"/>
-                        <Button Style="{StaticResource BuyButton}" Content="Купить"/>
-                    </StackPanel>
-                </Border>
+            <TextBox x:Name="TxtShopSearch"
+                     Grid.Column="0"
+                     Height="38"
+                     FontSize="15"
+                     Padding="12,6"
+                     Background="{DynamicResource BrushCard}"
+                     Foreground="{DynamicResource BrushText}"
+                     BorderBrush="{DynamicResource BrushCardBorder}"
+                     TextChanged="TxtShopSearch_TextChanged"/>
 
-                <!-- На продажу 4 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
-                            <Ellipse Fill="{DynamicResource BrushGold}"/>
-                            <TextBlock Text="Н" Foreground="{DynamicResource BrushBgApp}" FontSize="46" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Text="Ноктюрн" Style="{StaticResource CharName}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-                        <TextBlock Text="Некромант · ур. 47" Style="{StaticResource CharClass}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="3 150 ◊" Style="{StaticResource PriceText}"/>
-                        <Button Style="{StaticResource BuyButton}" Content="Купить"/>
-                    </StackPanel>
-                </Border>
+            <TextBlock x:Name="TxtPurchaseBanner"
+                       Grid.Column="1"
+                       Margin="20,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource BrushGood}"
+                       FontSize="16"
+                       FontWeight="SemiBold"/>
+        </Grid>
 
-            </WrapPanel>
+        <!-- Сетка карточек магазина -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock x:Name="TxtEmptyShop"
+                           Text="Все доступные персонажи выкуплены и находятся в разделе «1.1 Персонажи»! Вы можете добавить новых лотов через «Конструктор»."
+                           Visibility="Collapsed"
+                           Foreground="{DynamicResource BrushTextMuted}"
+                           FontSize="20"
+                           TextAlignment="Center"
+                           Margin="40"/>
+
+                <ItemsControl x:Name="ShopItemsControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                                        <Ellipse Fill="{Binding AvatarBrush}"/>
+                                        <TextBlock Text="{Binding AvatarInitial}"
+                                                   Foreground="#12121A"
+                                                   FontSize="44" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Name}"
+                                               Foreground="{DynamicResource BrushText}"
+                                               FontSize="26" FontWeight="Bold"
+                                               HorizontalAlignment="Center" Margin="0,12,0,0"/>
+                                    <TextBlock Text="{Binding ClassAndLevel}"
+                                               Foreground="{DynamicResource BrushAccent}"
+                                               FontSize="16" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"/>
+
+                                    <TextBlock Text="{Binding Description}"
+                                               Foreground="{DynamicResource BrushTextMuted}"
+                                               FontSize="14"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               MinHeight="42"
+                                               Margin="0,10,0,10"/>
+
+                                    <Border Background="{DynamicResource BrushBgApp}"
+                                            CornerRadius="10"
+                                            Padding="12,8"
+                                            Margin="0,4,0,6">
+                                        <UniformGrid Columns="4">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="HP" Foreground="{DynamicResource BrushTextMuted}" FontSize="11" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Health}" Foreground="{DynamicResource BrushText}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="ATK" Foreground="{DynamicResource BrushTextMuted}" FontSize="11" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Attack}" Foreground="{DynamicResource BrushText}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="DEF" Foreground="{DynamicResource BrushTextMuted}" FontSize="11" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Defense}" Foreground="{DynamicResource BrushText}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="SPD" Foreground="{DynamicResource BrushTextMuted}" FontSize="11" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Speed}" Foreground="{DynamicResource BrushText}" FontWeight="Bold" FontSize="15" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </UniformGrid>
+                                    </Border>
+
+                                    <TextBlock Text="{Binding FormattedPrice}"
+                                               Foreground="{DynamicResource BrushGold}"
+                                               FontSize="28" FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,8,0,0"/>
+
+                                    <Button Style="{StaticResource BuyButton}"
+                                            Content="Купить в коллекцию"
+                                            Tag="{Binding}"
+                                            Click="BtnBuy_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </Page>

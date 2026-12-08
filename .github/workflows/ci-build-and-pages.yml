@@ -1,0 +1,50 @@
+name: Build & Test WPF + Deploy Web Studio
+
+on:
+  push:
+    branches: [ "main", "arena/**" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  verify-wpf-windows:
+    name: Build C# WPF (.NET 10 Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+        continue-on-error: true
+
+      - name: Fallback .NET 10 Preview if needed
+        if: steps.setup-dotnet.outcome == 'failure'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          include-prerelease: true
+
+      - name: Restore & Build Sdi.csproj
+        run: |
+          dotnet restore Sdi.csproj
+          dotnet build Sdi.csproj --configuration Release --no-restore
+
+  validate-suite:
+    name: Automated XAML + JS + ZIP Integrity Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run Verification Suite
+        run: python3 tests/verify_project.py

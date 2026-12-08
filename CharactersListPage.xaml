@@ -10,238 +10,255 @@
       Title="Список персонажей">
 
     <Page.Resources>
-        <!-- Карточка персонажа -->
-        <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource BrushCard}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="Padding" Value="22"/>
-            <Setter Property="Margin" Value="16"/>
-            <Setter Property="Width" Value="740"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/MainWindowResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
 
-        <!-- Заголовок раздела -->
-        <Style x:Key="PageTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="40"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource BrushCard}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BrushCardBorder}"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="16"/>
+                <Setter Property="Padding" Value="22"/>
+                <Setter Property="Margin" Value="12"/>
+                <Setter Property="Width" Value="740"/>
+            </Style>
 
-        <!-- Подзаголовок -->
-        <Style x:Key="PageSubtitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
-        </Style>
+            <Style x:Key="PageTitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter Property="FontSize" Value="38"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+            </Style>
 
-        <!-- Имя персонажа -->
-        <Style x:Key="CharName" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="28"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
+            <Style x:Key="PageSubtitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Margin" Value="0,4,0,0"/>
+            </Style>
 
-        <!-- Класс персонажа -->
-        <Style x:Key="CharClass" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushAccent}"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="Margin" Value="0,2,0,0"/>
-        </Style>
+            <Style x:Key="StatLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Margin" Value="0,3"/>
+            </Style>
 
-        <!-- Название характеристики -->
-        <Style x:Key="StatLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-            <Setter Property="FontSize" Value="16"/>
-        </Style>
-
-        <!-- Значение характеристики -->
-        <Style x:Key="StatValue" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-        </Style>
+            <Style x:Key="StatValue" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter Property="FontSize" Value="17"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+                <Setter Property="Margin" Value="0,3"/>
+            </Style>
+        </ResourceDictionary>
     </Page.Resources>
 
-    <!-- Контент разбит на фреймы (сетка) -->
-    <Grid Margin="40">
+    <!-- Контент разбит на фреймы (Grid) -->
+    <Grid Margin="36,28,36,28">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Фрейм-заголовок -->
-        <StackPanel Grid.Row="0" Margin="8,8,8,18">
-            <TextBlock Text="Список персонажей" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Все персонажи и их характеристики" Style="{StaticResource PageSubtitle}"/>
-        </StackPanel>
+        <!-- Фрейм 1: Заголовок и сводка отряда -->
+        <Grid Grid.Row="0" Margin="8,4,8,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
 
-        <!-- Фрейм с карточками персонажей -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="1.1 Список персонажей" Style="{StaticResource PageTitle}"/>
+                <TextBlock x:Name="TxtSubtitle"
+                           Text="Все персонажи вашей коллекции, их боевые характеристики и прокачка"
+                           Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
 
-                <!-- Персонаж 1 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+            <Button Grid.Column="1"
+                    Content="+ Создать персонажа"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource PrimaryActionButton}"
+                    Click="BtnCreateNew_Click"/>
+        </Grid>
 
-                        <Grid Grid.Column="0" Width="96" Height="96" Margin="0,0,22,0">
-                            <Ellipse Fill="{DynamicResource BrushAccent}"/>
-                            <TextBlock Text="А" Foreground="{DynamicResource BrushBgApp}"
-                                       FontSize="44" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
+        <!-- Фрейм 2: Панель фильтрации, поиска и сортировки -->
+        <Border Grid.Row="1"
+                Margin="8,0,8,18"
+                Padding="16,12"
+                CornerRadius="14"
+                Background="{DynamicResource BrushCard}"
+                BorderBrush="{DynamicResource BrushCardBorder}"
+                BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Айронхарт" Style="{StaticResource CharName}"/>
-                            <TextBlock Text="Страж · ур. 42" Style="{StaticResource CharClass}"/>
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <TextBlock Text="Поиск по имени или описанию"
+                               Foreground="{DynamicResource BrushTextMuted}"
+                               FontSize="12" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtSearch"
+                             Height="36"
+                             FontSize="15"
+                             Padding="10,6"
+                             Background="{DynamicResource BrushBgApp}"
+                             Foreground="{DynamicResource BrushText}"
+                             BorderBrush="{DynamicResource BrushCardBorder}"
+                             TextChanged="FilterControl_Changed"/>
+                </StackPanel>
 
-                            <Grid Margin="0,14,0,0">
+                <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                    <TextBlock Text="Фильтр по классу"
+                               Foreground="{DynamicResource BrushTextMuted}"
+                               FontSize="12" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbClassFilter"
+                              Height="36"
+                              FontSize="14"
+                              SelectionChanged="FilterControl_Changed"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Margin="0,0,16,0">
+                    <TextBlock Text="Сортировка"
+                               Foreground="{DynamicResource BrushTextMuted}"
+                               FontSize="12" Margin="0,0,0,4"/>
+                    <ComboBox x:Name="CmbSort"
+                              Height="36"
+                              FontSize="14"
+                              SelectionChanged="FilterControl_Changed">
+                        <ComboBoxItem Content="По рейтингу мощи" IsSelected="True"/>
+                        <ComboBoxItem Content="По атаке"/>
+                        <ComboBoxItem Content="По здоровью"/>
+                        <ComboBoxItem Content="По уровню"/>
+                        <ComboBoxItem Content="По скорости"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <TextBlock x:Name="TxtStatusNotice"
+                           Grid.Column="3"
+                           VerticalAlignment="Bottom"
+                           Margin="8,0,4,8"
+                           Foreground="{DynamicResource BrushGood}"
+                           FontSize="14"
+                           FontWeight="SemiBold"/>
+            </Grid>
+        </Border>
+
+        <!-- Фрейм 3: Сетка карточек персонажей -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="CharactersItemsControl">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}">
+                            <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/><ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                                </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Здоровье"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="3200"        Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Атака"        Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="540"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Защита"       Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="780"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Скорость"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="120"         Style="{StaticResource StatValue}"/>
+                                <!-- Аватар + Рейтинг мощи -->
+                                <StackPanel Grid.Column="0" Width="110" Margin="0,0,22,0" VerticalAlignment="Top">
+                                    <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                                        <Ellipse Fill="{Binding AvatarBrush}"/>
+                                        <TextBlock Text="{Binding AvatarInitial}"
+                                                   Foreground="#12121A"
+                                                   FontSize="42" FontWeight="Bold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <Border Margin="0,12,0,0"
+                                            Padding="8,4"
+                                            CornerRadius="8"
+                                            Background="{DynamicResource BrushBgApp}"
+                                            BorderBrush="{DynamicResource BrushCardBorder}"
+                                            BorderThickness="1">
+                                        <StackPanel>
+                                            <TextBlock Text="МОЩЬ"
+                                                       Foreground="{DynamicResource BrushTextMuted}"
+                                                       FontSize="10" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding PowerScore}"
+                                                       Foreground="{DynamicResource BrushGold}"
+                                                       FontSize="16" FontWeight="Bold"
+                                                       HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Информация и характеристики -->
+                                <StackPanel Grid.Column="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{Binding Name}"
+                                                       Foreground="{DynamicResource BrushText}"
+                                                       FontSize="26" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding ClassAndLevel}"
+                                                       Foreground="{DynamicResource BrushAccent}"
+                                                       FontSize="17" FontWeight="SemiBold"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                            <Button Content="Прокачать (350 ◊)"
+                                                    Tag="{Binding}"
+                                                    Margin="0,0,8,0"
+                                                    Style="{StaticResource SecondaryActionButton}"
+                                                    Click="BtnUpgrade_Click"/>
+                                            <Button Content="Изменить"
+                                                    Tag="{Binding}"
+                                                    Style="{StaticResource SecondaryActionButton}"
+                                                    Click="BtnEdit_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding Description}"
+                                               Foreground="{DynamicResource BrushTextMuted}"
+                                               FontSize="14"
+                                               TextWrapping="Wrap"
+                                               Margin="0,8,0,10"/>
+
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="28"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="80"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Здоровье (HP)" Style="{StaticResource StatLabel}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Health}" Style="{StaticResource StatValue}"/>
+
+                                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Атака (ATK)" Style="{StaticResource StatLabel}"/>
+                                        <TextBlock Grid.Row="0" Grid.Column="4" Text="{Binding Attack}" Style="{StaticResource StatValue}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Защита (DEF)" Style="{StaticResource StatLabel}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Defense}" Style="{StaticResource StatValue}"/>
+
+                                        <TextBlock Grid.Row="1" Grid.Column="3" Text="Скорость (SPD)" Style="{StaticResource StatLabel}"/>
+                                        <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding Speed}" Style="{StaticResource StatValue}"/>
+                                    </Grid>
+                                </StackPanel>
                             </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Персонаж 2 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Grid Grid.Column="0" Width="96" Height="96" Margin="0,0,22,0">
-                            <Ellipse Fill="{DynamicResource BrushAccent2}"/>
-                            <TextBlock Text="Л" Foreground="White"
-                                       FontSize="44" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Лунара" Style="{StaticResource CharName}"/>
-                            <TextBlock Text="Маг · ур. 38" Style="{StaticResource CharClass}"/>
-
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/><ColumnDefinition Width="90"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Здоровье"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="2100"        Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Атака"        Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="910"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Защита"       Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="320"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Скорость"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="240"         Style="{StaticResource StatValue}"/>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Персонаж 3 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Grid Grid.Column="0" Width="96" Height="96" Margin="0,0,22,0">
-                            <Ellipse Fill="{DynamicResource BrushGood}"/>
-                            <TextBlock Text="Т" Foreground="{DynamicResource BrushBgApp}"
-                                       FontSize="44" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Тенебра" Style="{StaticResource CharName}"/>
-                            <TextBlock Text="Убийца · ур. 45" Style="{StaticResource CharClass}"/>
-
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/><ColumnDefinition Width="90"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Здоровье"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="1850"        Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Атака"        Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="1120"        Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Защита"       Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="260"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Скорость"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="310"         Style="{StaticResource StatValue}"/>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-                <!-- Персонаж 4 -->
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <Grid Grid.Column="0" Width="96" Height="96" Margin="0,0,22,0">
-                            <Ellipse Fill="{DynamicResource BrushGold}"/>
-                            <TextBlock Text="В" Foreground="{DynamicResource BrushBgApp}"
-                                       FontSize="44" FontWeight="Bold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Вулканус" Style="{StaticResource CharName}"/>
-                            <TextBlock Text="Берсерк · ур. 40" Style="{StaticResource CharClass}"/>
-
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/><ColumnDefinition Width="90"/>
-                                </Grid.ColumnDefinitions>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Здоровье"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="0" Grid.Column="1" Text="2750"        Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Атака"        Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="830"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Защита"       Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="2" Grid.Column="1" Text="510"         Style="{StaticResource StatValue}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Скорость"     Style="{StaticResource StatLabel}"/>
-                                <TextBlock Grid.Row="3" Grid.Column="1" Text="180"         Style="{StaticResource StatValue}"/>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
-            </WrapPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
         </ScrollViewer>
     </Grid>
 </Page>
