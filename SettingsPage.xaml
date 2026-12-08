@@ -10,59 +10,102 @@
       Title="Настройки">
 
     <Page.Resources>
-        <Style x:Key="PageTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="40"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
-        <Style x:Key="PageSubtitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
-            <Setter Property="FontSize" Value="20"/>
-            <Setter Property="Margin" Value="0,6,0,0"/>
-        </Style>
-        <Style x:Key="RowLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
-            <Setter Property="FontSize" Value="22"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-        <Style x:Key="RowPanel" TargetType="StackPanel">
-            <Setter Property="Orientation" Value="Horizontal"/>
-            <Setter Property="Margin" Value="0,10"/>
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/MainWindowResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="PageTitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter Property="FontSize" Value="38"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+            </Style>
+            <Style x:Key="PageSubtitle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushTextMuted}"/>
+                <Setter Property="FontSize" Value="18"/>
+                <Setter Property="Margin" Value="0,4,0,0"/>
+            </Style>
+            <Style x:Key="RowLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter Property="FontSize" Value="20"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+            <Style x:Key="RowPanel" TargetType="StackPanel">
+                <Setter Property="Orientation" Value="Horizontal"/>
+                <Setter Property="Margin" Value="0,12"/>
+            </Style>
+        </ResourceDictionary>
     </Page.Resources>
 
-    <Grid Margin="40">
+    <Grid Margin="36,28,36,28">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Margin="8,8,8,18">
-            <TextBlock Text="Настройки" Style="{StaticResource PageTitle}"/>
-            <TextBlock Text="Параметры приложения" Style="{StaticResource PageSubtitle}"/>
+        <StackPanel Grid.Row="0" Margin="8,4,8,18">
+            <TextBlock Text="Настройки и управление данными" Style="{StaticResource PageTitle}"/>
+            <TextBlock Text="Цветовые палитры, режим окна, экспорт отчёта CSV и сброс состояния" Style="{StaticResource PageSubtitle}"/>
         </StackPanel>
 
-        <Border Grid.Row="1" Background="{DynamicResource BrushCard}"
-                BorderBrush="{DynamicResource BrushCardBorder}" BorderThickness="1"
-                CornerRadius="16" Padding="30" Width="900" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Border Grid.Row="1"
+                Margin="8,0,0,0"
+                Background="{DynamicResource BrushCard}"
+                BorderBrush="{DynamicResource BrushCardBorder}"
+                BorderThickness="1"
+                CornerRadius="18"
+                Padding="32"
+                Width="960"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top">
 
             <StackPanel>
                 <StackPanel Style="{StaticResource RowPanel}">
-                    <TextBlock Text="Звук" Style="{StaticResource RowLabel}" Width="300"/>
-                    <CheckBox IsChecked="True" VerticalAlignment="Center"/>
+                    <TextBlock Text="Цветовая тема палитры" Style="{StaticResource RowLabel}" Width="340"/>
+                    <ComboBox x:Name="CmbTheme" Width="260" Height="36" FontSize="15" SelectionChanged="CmbTheme_SelectionChanged">
+                        <ComboBoxItem Content="Тёмная (Obsidian Dark)" Tag="Dark"/>
+                        <ComboBoxItem Content="Кибер-синяя (Cyber Neon)" Tag="Cyber"/>
+                        <ComboBoxItem Content="Светлая (Daylight Clean)" Tag="Light"/>
+                    </ComboBox>
                 </StackPanel>
+
                 <StackPanel Style="{StaticResource RowPanel}">
-                    <TextBlock Text="Полноэкранный режим" Style="{StaticResource RowLabel}" Width="300"/>
-                    <CheckBox IsChecked="True" VerticalAlignment="Center"/>
+                    <TextBlock Text="Полноэкранный режим окна" Style="{StaticResource RowLabel}" Width="340"/>
+                    <CheckBox x:Name="ChkFullscreen" VerticalAlignment="Center" Checked="ChkFullscreen_Changed" Unchecked="ChkFullscreen_Changed"/>
                 </StackPanel>
+
                 <StackPanel Style="{StaticResource RowPanel}">
-                    <TextBlock Text="Показывать подсказки" Style="{StaticResource RowLabel}" Width="300"/>
-                    <CheckBox IsChecked="False" VerticalAlignment="Center"/>
+                    <TextBlock Text="Звуковые эффекты интерфейса" Style="{StaticResource RowLabel}" Width="340"/>
+                    <CheckBox x:Name="ChkSound" IsChecked="True" VerticalAlignment="Center" Checked="Option_Changed" Unchecked="Option_Changed"/>
                 </StackPanel>
+
                 <StackPanel Style="{StaticResource RowPanel}">
-                    <TextBlock Text="Язык интерфейса" Style="{StaticResource RowLabel}" Width="300"/>
-                    <TextBlock Text="Русский" Foreground="{DynamicResource BrushAccent}" FontSize="22" VerticalAlignment="Center"/>
+                    <TextBlock Text="Показывать всплывающие подсказки" Style="{StaticResource RowLabel}" Width="340"/>
+                    <CheckBox x:Name="ChkHints" IsChecked="True" VerticalAlignment="Center" Checked="Option_Changed" Unchecked="Option_Changed"/>
                 </StackPanel>
+
+                <StackPanel Style="{StaticResource RowPanel}">
+                    <TextBlock Text="Язык интерфейса" Style="{StaticResource RowLabel}" Width="340"/>
+                    <TextBlock Text="Русский (RU)" Foreground="{DynamicResource BrushAccent}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Separator Margin="0,18" Background="{DynamicResource BrushCardBorder}"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="Экспортировать таблицу (CSV)"
+                            Style="{StaticResource PrimaryActionButton}"
+                            Click="BtnExportCsv_Click"/>
+                    <Button Content="Сбросить данные по умолчанию"
+                            Margin="16,0,0,0"
+                            Style="{StaticResource SecondaryActionButton}"
+                            Click="BtnResetDefaults_Click"/>
+                </StackPanel>
+
+                <TextBlock x:Name="TxtSettingsStatus"
+                           Margin="0,16,0,0"
+                           Foreground="{DynamicResource BrushGood}"
+                           FontSize="15"
+                           TextWrapping="Wrap"/>
             </StackPanel>
         </Border>
     </Grid>
