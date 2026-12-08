@@ -1,5 +1,5 @@
 /**
- * SDI · Studio Forge — Interactive UI Controller
+ * WPF Studio Forge — Clean Responsive UI Controller (Zero text overlap on 360px–1920px)
  */
 
 (function () {
@@ -11,7 +11,7 @@
     studentName: "Иванов И.И.",
     groupName: "ИСиП-31",
     universityName: "Колледж / Университет информационных технологий",
-    activeTab: "list", // list | shop | editor | settings
+    activeTab: "list",
     searchQuery: "",
     roleFilter: "ALL",
     balance: 6500,
@@ -24,13 +24,21 @@
     return preset.items.map((x) => ({ ...x }));
   }
 
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function showToast(msg) {
     const el = document.getElementById("toast");
     if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
   }
 
   function applySimTheme() {
@@ -81,8 +89,8 @@
     wrap.innerHTML = Object.values(window.SDI_PRESETS)
       .map(
         (p) =>
-          `<button class="preset-tab ${p.id === state.presetKey ? "active" : ""}" data-preset="${p.id}">
-            ${p.title}
+          `<button class="preset-chip ${p.id === state.presetKey ? "active" : ""}" data-preset="${p.id}" type="button">
+            ${escapeHtml(p.title)}
           </button>`
       )
       .join("");
@@ -103,16 +111,18 @@
     const shopCount = state.items.filter((i) => !i.owned).length;
 
     document.getElementById("simWindowTitle").textContent =
-      `SDI · ${preset.title} (${state.projectName}.exe — 1920×1080 — ${state.targetFramework})`;
-    document.getElementById("simSidebarTitle").textContent = preset.title.toUpperCase();
-    document.getElementById("simBalance").textContent = `${state.balance.toLocaleString("ru-RU")} ${preset.currencySymbol}`;
-    document.getElementById("simStatsLine").textContent = `В базе: ${ownedCount} · В магазине: ${shopCount}`;
+      `${preset.title} — ${state.projectName}.exe (${state.targetFramework})`;
+    document.getElementById("simSidebarTitle").textContent = preset.title;
+    document.getElementById("simBalance").textContent =
+      `${state.balance.toLocaleString("ru-RU")} ${preset.currencySymbol}`;
+    document.getElementById("simStatsLine").textContent =
+      `В базе: ${ownedCount} · Витрина: ${shopCount}`;
 
     document.getElementById("lblNavList").textContent = preset.nav1;
     document.getElementById("lblNavShop").textContent = preset.nav2;
     document.getElementById("lblNavEditor").textContent = preset.nav3;
 
-    document.querySelectorAll(".wpf-cmd-btn").forEach((b) => {
+    document.querySelectorAll(".wpf-nav-btn").forEach((b) => {
       b.classList.toggle("selected", b.dataset.tab === state.activeTab);
     });
 
@@ -139,47 +149,70 @@
     });
 
     frame.innerHTML = `
-      <div class="frame-header">
+      <div class="frame-top">
         <div>
-          <h3>${preset.nav1}</h3>
-          <p>${preset.subtitle} · Найдено записей: ${filtered.length}</p>
+          <h3>${escapeHtml(preset.nav1)}</h3>
+          <p>${escapeHtml(preset.subtitle)} (${filtered.length} шт.)</p>
         </div>
-        <button class="btn btn-primary" id="btnGoCreate">+ Добавить (${preset.entitySingular})</button>
+        <button class="btn btn-primary btn-sm" id="btnGoCreate" type="button">+ Добавить запись</button>
       </div>
 
-      <div class="sim-toolbar">
-        <input type="text" id="simSearch" placeholder="Поиск по названию или классу..." value="${state.searchQuery.replace(/"/g, "&quot;")}" style="min-width:260px;"/>
+      <div class="sim-filter-bar">
+        <input type="text" id="simSearch" placeholder="Поиск по названию или категории..." value="${escapeHtml(state.searchQuery)}" />
         <select id="simRoleFilter">
-          ${roles.map((r) => `<option value="${r}" ${r === state.roleFilter ? "selected" : ""}>${r === "ALL" ? "Все категории" : r}</option>`).join("")}
+          ${roles
+            .map(
+              (r) =>
+                `<option value="${escapeHtml(r)}" ${r === state.roleFilter ? "selected" : ""}>${
+                  r === "ALL" ? "Все категории" : escapeHtml(r)
+                }</option>`
+            )
+            .join("")}
         </select>
-        <span style="font-size:12.5px; color:var(--sim-muted); margin-left:auto;">Все изменения сразу попадут в скачиваемый ZIP-проект C# WPF!</span>
       </div>
 
       <div class="cards-grid">
         ${filtered
           .map(
             (it) => `
-          <div class="entity-card">
-            <div class="entity-top">
-              <div class="entity-avatar" style="background:${it.color || "var(--sim-accent)"}">${(it.name[0] || "?").toUpperCase()}</div>
-              <div>
-                <div class="entity-name">${it.name}</div>
-                <div class="entity-role">${it.role} · ур. ${it.level}</div>
-                <div style="font-size:12px; color:var(--sim-gold); font-weight:700; margin-top:2px;">Индекс мощи: ${computePower(it)}</div>
+          <article class="entity-card">
+            <div class="entity-head">
+              <div class="entity-avatar" style="background:${it.color || "var(--sim-accent)"}">${escapeHtml((it.name[0] || "?").toUpperCase())}</div>
+              <div class="entity-meta">
+                <div class="entity-name">${escapeHtml(it.name)}</div>
+                <div class="entity-sub">
+                  <span>${escapeHtml(it.role)} · ур. ${it.level}</span>
+                  <span class="power-pill">★ ${computePower(it)}</span>
+                </div>
               </div>
             </div>
-            <div class="entity-desc">${it.desc}</div>
-            <div class="stats-mini-grid">
-              <div><span class="k">${preset.statLabels[0]}</span><span class="v">${it.s1}</span></div>
-              <div><span class="k">${preset.statLabels[1]}</span><span class="v">${it.s2}</span></div>
-              <div><span class="k">${preset.statLabels[2]}</span><span class="v">${it.s3}</span></div>
-              <div><span class="k">${preset.statLabels[3]}</span><span class="v">${it.s4}</span></div>
+
+            <div class="entity-desc">${escapeHtml(it.desc)}</div>
+
+            <div class="stat-rows">
+              <div class="stat-box-mini">
+                <span class="k">${escapeHtml(preset.statLabels[0])}</span>
+                <span class="v">${it.s1.toLocaleString("ru-RU")}</span>
+              </div>
+              <div class="stat-box-mini">
+                <span class="k">${escapeHtml(preset.statLabels[1])}</span>
+                <span class="v">${it.s2.toLocaleString("ru-RU")}</span>
+              </div>
+              <div class="stat-box-mini">
+                <span class="k">${escapeHtml(preset.statLabels[2])}</span>
+                <span class="v">${it.s3.toLocaleString("ru-RU")}</span>
+              </div>
+              <div class="stat-box-mini">
+                <span class="k">${escapeHtml(preset.statLabels[3])}</span>
+                <span class="v">${it.s4.toLocaleString("ru-RU")}</span>
+              </div>
             </div>
-            <div class="card-actions">
-              <button class="sim-btn" data-upgrade="${it.id}">↑ Прокачать (350 ${preset.currencySymbol})</button>
-              <button class="sim-btn" data-edit="${it.id}">Редактировать</button>
+
+            <div class="card-footer">
+              <button class="sim-action-btn" data-upgrade="${it.id}" type="button">↑ Улучшить (350 ${escapeHtml(preset.currencySymbol)})</button>
+              <button class="sim-action-btn" data-edit="${it.id}" type="button">Изменить</button>
             </div>
-          </div>`
+          </article>`
           )
           .join("")}
       </div>
@@ -211,14 +244,14 @@
         const item = state.items.find((x) => x.id === btn.dataset.upgrade);
         if (!item) return;
         if (state.balance < 350) {
-          showToast(`Недостаточно средств! Пополните баланс кнопкой +500 ${preset.currencySymbol} слева.`);
+          showToast(`Недостаточно средств! Нажмите «+ Пополнить баланс» в панели.`);
           return;
         }
         state.balance -= 350;
         item.level += 1;
         item.s1 = Math.round(item.s1 * 1.05 + 10);
         item.s2 = Math.round(item.s2 * 1.05 + 5);
-        showToast(`${item.name} повышен до уровня ${item.level}!`);
+        showToast(`${item.name}: уровень повышен до ${item.level}!`);
         renderSimulator();
       });
     });
@@ -235,30 +268,36 @@
   function renderShopTab(frame, preset) {
     const shopItems = state.items.filter((i) => !i.owned);
     frame.innerHTML = `
-      <div class="frame-header">
+      <div class="frame-top">
         <div>
-          <h3>${preset.nav2}</h3>
-          <p>Доступно позиций для приобретения: ${shopItems.length}</p>
+          <h3>${escapeHtml(preset.nav2)}</h3>
+          <p>Доступно позиций для покупки в коллекцию: ${shopItems.length}</p>
         </div>
       </div>
 
       ${
         shopItems.length === 0
-          ? `<div style="padding:48px; text-align:center; color:var(--sim-muted); border:1px dashed var(--sim-border); border-radius:16px;">
-              Все позиции выкуплены и перенесены в раздел «${preset.nav1}»! Создайте новые лоты через «${preset.nav3}».
+          ? `<div style="padding:36px 20px; text-align:center; color:var(--sim-muted); border:1px dashed var(--sim-border); border-radius:16px;">
+              Все позиции приобретены и перенесены в «${escapeHtml(preset.nav1)}»! Добавьте новые лоты во вкладке «${escapeHtml(preset.nav3)}».
             </div>`
           : `<div class="cards-grid">
               ${shopItems
                 .map(
                   (it) => `
-                <div class="entity-card" style="text-align:center;">
-                  <div class="entity-avatar" style="margin:0 auto; background:${it.color || "var(--sim-accent2)"}">${(it.name[0] || "?").toUpperCase()}</div>
-                  <div class="entity-name">${it.name}</div>
-                  <div class="entity-role">${it.role} · ур. ${it.level}</div>
-                  <div class="entity-desc">${it.desc}</div>
-                  <div style="font-size:26px; font-weight:900; color:var(--sim-gold);">${it.price.toLocaleString("ru-RU")} ${preset.currencySymbol}</div>
-                  <button class="sim-btn buy" data-buy="${it.id}">Купить в коллекцию</button>
-                </div>`
+                <article class="entity-card">
+                  <div class="entity-head">
+                    <div class="entity-avatar" style="background:${it.color || "var(--sim-accent2)"}">${escapeHtml((it.name[0] || "?").toUpperCase())}</div>
+                    <div class="entity-meta">
+                      <div class="entity-name">${escapeHtml(it.name)}</div>
+                      <div class="entity-sub">${escapeHtml(it.role)} · ур. ${it.level}</div>
+                    </div>
+                  </div>
+                  <div class="entity-desc">${escapeHtml(it.desc)}</div>
+                  <div style="font-size:24px; font-weight:900; color:var(--sim-gold); margin-top:auto;">
+                    ${it.price.toLocaleString("ru-RU")} ${escapeHtml(preset.currencySymbol)}
+                  </div>
+                  <button class="sim-buy-btn" data-buy="${it.id}" type="button">Купить в коллекцию</button>
+                </article>`
                 )
                 .join("")}
             </div>`
@@ -270,12 +309,12 @@
         const item = state.items.find((x) => x.id === btn.dataset.buy);
         if (!item) return;
         if (state.balance < item.price) {
-          showToast(`Не хватает ${(item.price - state.balance).toLocaleString("ru-RU")} ${preset.currencySymbol} для покупки «${item.name}»!`);
+          showToast(`Не хватает ${(item.price - state.balance).toLocaleString("ru-RU")} ${preset.currencySymbol}! Пополните баланс.`);
           return;
         }
         state.balance -= item.price;
         item.owned = true;
-        showToast(`Куплено: «${item.name}» перенесён в раздел «${preset.nav1}»!`);
+        showToast(`Куплено: «${item.name}» добавлен в «${preset.nav1}»!`);
         renderSimulator();
       });
     });
@@ -284,7 +323,7 @@
   function renderEditorTab(frame, preset) {
     const existing = state.items.find((x) => x.id === state.editingId);
     const model = existing || {
-      name: "Орион Прайм",
+      name: "Новая запись",
       role: preset.categories[0],
       level: 30,
       s1: 2200,
@@ -294,66 +333,66 @@
       price: 1600,
       owned: true,
       color: "#FFB347",
-      desc: "Уникальная карточка объекта, созданная в конструкторе SDI Studio."
+      desc: "Индивидуальная карточка объекта для демонстрации и выгрузки в C# WPF проект."
     };
 
     frame.innerHTML = `
-      <div class="frame-header">
+      <div class="frame-top">
         <div>
-          <h3>${existing ? `Редактирование: ${existing.name}` : preset.nav3}</h3>
-          <p>Измените параметры — карточка сохранится и войдёт в ваш C# WPF архив и отчёт ГОСТ</p>
+          <h3>${existing ? `Редактирование: ${escapeHtml(existing.name)}` : escapeHtml(preset.nav3)}</h3>
+          <p>Заполните поля — карточка сразу появится в программе и попадёт в ваш ZIP-архив</p>
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; background:var(--sim-card); border:1px solid var(--sim-border); padding:22px; border-radius:16px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; background:var(--sim-card); border:1px solid var(--sim-border); padding:18px; border-radius:16px;">
         <div class="field">
-          <label>Наименование (${preset.entitySingular})</label>
-          <input id="edName" value="${model.name.replace(/"/g, "&quot;")}" />
+          <label>Наименование</label>
+          <input id="edName" value="${escapeHtml(model.name)}" />
         </div>
         <div class="field">
           <label>Категория / Класс</label>
           <select id="edRole">
-            ${preset.categories.map((c) => `<option value="${c}" ${c === model.role ? "selected" : ""}>${c}</option>`).join("")}
+            ${preset.categories.map((c) => `<option value="${escapeHtml(c)}" ${c === model.role ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
           </select>
         </div>
         <div class="field">
-          <label>Уровень / Индекс (1–100)</label>
+          <label>Уровень / Индекс</label>
           <input id="edLevel" type="number" value="${model.level}" />
         </div>
         <div class="field">
-          <label>Стоимость (${preset.currencySymbol})</label>
+          <label>Стоимость (${escapeHtml(preset.currencySymbol)})</label>
           <input id="edPrice" type="number" value="${model.price}" />
         </div>
         <div class="field">
-          <label>${preset.statLabels[0]}</label>
+          <label>${escapeHtml(preset.statLabels[0])}</label>
           <input id="edS1" type="number" value="${model.s1}" />
         </div>
         <div class="field">
-          <label>${preset.statLabels[1]}</label>
+          <label>${escapeHtml(preset.statLabels[1])}</label>
           <input id="edS2" type="number" value="${model.s2}" />
         </div>
         <div class="field">
-          <label>${preset.statLabels[2]}</label>
+          <label>${escapeHtml(preset.statLabels[2])}</label>
           <input id="edS3" type="number" value="${model.s3}" />
         </div>
         <div class="field">
-          <label>${preset.statLabels[3]}</label>
+          <label>${escapeHtml(preset.statLabels[3])}</label>
           <input id="edS4" type="number" value="${model.s4}" />
         </div>
         <div class="field" style="grid-column:1 / -1;">
-          <label>Описание</label>
-          <input id="edDesc" value="${model.desc.replace(/"/g, "&quot;")}" />
+          <label>Краткое описание</label>
+          <input id="edDesc" value="${escapeHtml(model.desc)}" />
         </div>
-        <div class="field">
-          <label>Расположение карточки</label>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>Раздел назначения</label>
           <select id="edOwned">
-            <option value="true" ${model.owned ? "selected" : ""}>Сразу в коллекции (${preset.nav1})</option>
-            <option value="false" ${!model.owned ? "selected" : ""}>Выставить в витрину (${preset.nav2})</option>
+            <option value="true" ${model.owned ? "selected" : ""}>В основной список (${escapeHtml(preset.nav1)})</option>
+            <option value="false" ${!model.owned ? "selected" : ""}>На витрину покупки (${escapeHtml(preset.nav2)})</option>
           </select>
         </div>
-        <div style="display:flex; align-items:flex-end; gap:10px;">
-          <button class="btn btn-primary" id="btnSaveEntity">Сохранить в проект</button>
-          ${existing ? `<button class="btn btn-secondary" id="btnDeleteEntity" style="color:#ff6b6b;">Удалить</button>` : ""}
+        <div style="grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+          <button class="btn btn-primary btn-sm" id="btnSaveEntity" type="button">Сохранить карточку</button>
+          ${existing ? `<button class="btn btn-ghost btn-sm" id="btnDeleteEntity" type="button" style="color:#ff6b6b;">Удалить</button>` : ""}
         </div>
       </div>
     `;
@@ -383,7 +422,7 @@
 
       state.editingId = null;
       state.activeTab = updated.owned ? "list" : "shop";
-      showToast(`Сохранено: «${updated.name}» обновлён в проекте!`);
+      showToast(`Сохранено: «${updated.name}»!`);
       renderSimulator();
     });
 
@@ -396,29 +435,29 @@
     });
   }
 
-  function renderSettingsTab(frame, preset) {
+  function renderSettingsTab(frame) {
     frame.innerHTML = `
-      <div class="frame-header">
+      <div class="frame-top">
         <div>
-          <h3>Настройки палитры и экспорт</h3>
-          <p>Переключайте тему Palette.xaml в реальном времени или выгружайте CSV / ГОСТ отчёт</p>
+          <h3>Настройки палитры и выгрузка</h3>
+          <p>Смените цветовую схему Palette.xaml или скачайте готовые файлы</p>
         </div>
       </div>
 
-      <div style="background:var(--sim-card); border:1px solid var(--sim-border); border-radius:16px; padding:24px; max-width:720px; display:flex; flex-direction:column; gap:16px;">
+      <div style="background:var(--sim-card); border:1px solid var(--sim-border); border-radius:16px; padding:20px; max-width:640px; display:flex; flex-direction:column; gap:14px;">
         <div class="field">
-          <label>Цветовая палитра (Palette.xaml)</label>
+          <label>Цветовая палитра приложения</label>
           <select id="simThemeSelect">
             ${Object.entries(window.SDI_THEMES)
-              .map(([k, v]) => `<option value="${k}" ${k === state.themeKey ? "selected" : ""}>${v.name}</option>`)
+              .map(([k, v]) => `<option value="${k}" ${k === state.themeKey ? "selected" : ""}>${escapeHtml(v.name)}</option>`)
               .join("")}
           </select>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;">
-          <button class="btn btn-primary" id="btnSimDownloadZip">Скачать готовый C# WPF проект (.ZIP)</button>
-          <button class="btn btn-secondary" id="btnSimOpenGost">Открыть ПЗ по ГОСТу (Печать / PDF)</button>
-          <button class="btn btn-secondary" id="btnSimReset">Сбросить демо-данные</button>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+          <button class="btn btn-primary btn-sm" id="btnSimDownloadZip" type="button">⬇ Скачать C# WPF (.ZIP)</button>
+          <button class="btn btn-violet btn-sm" id="btnSimOpenGost" type="button">📄 Открыть отчёт ГОСТ</button>
+          <button class="btn btn-ghost btn-sm" id="btnSimReset" type="button">Сбросить данные</button>
         </div>
       </div>
     `;
@@ -434,7 +473,7 @@
     frame.querySelector("#btnSimOpenGost")?.addEventListener("click", triggerGostPreview);
     frame.querySelector("#btnSimReset")?.addEventListener("click", () => {
       loadPreset(state.presetKey);
-      showToast("Данные восстановлены по умолчанию.");
+      showToast("Данные сброшены к начальному набору.");
     });
   }
 
@@ -460,7 +499,7 @@
   async function triggerZipDownload() {
     try {
       const cfg = gatherBuildConfig();
-      showToast("Сборка C# WPF решения + PNG иконок + ГОСТ отчёта...");
+      showToast("Сборка архива C# WPF + иконок + отчёта ГОСТ...");
       const blob = await window.SdiGeneratorEngine.generateWpfProjectZip(cfg);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -470,10 +509,10 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast(`Готово! Архив ${a.download} скачан.`);
+      showToast(`Архив ${a.download} успешно скачан!`);
     } catch (err) {
       console.error(err);
-      showToast("Ошибка генерации архива: " + err.message);
+      showToast("Ошибка сборки архива: " + err.message);
     }
   }
 
@@ -505,21 +544,20 @@
   function updateOrderMessagePreview() {
     const cfg = gatherBuildConfig();
     const customTask = document.getElementById("ordCustomTask")?.value.trim() || cfg.preset.title;
-    const deadline = document.getElementById("ordDeadline")?.value || "Сегодня (срочно)";
+    const deadline = document.getElementById("ordDeadline")?.value || "Сегодня (срочно за 1 час)";
     const text =
       `Привет! Хочу заказать проект C# WPF:\n` +
-      `• Тариф: ${state.selectedPlan?.planTitle || "Индивидуальный вариант"} (${state.selectedPlan?.priceRub || 1490} ₽)\n` +
-      `• Тема / Вариант: ${customTask}\n` +
-      `• Платформа: ${cfg.targetFramework}, палитра: ${cfg.theme.name}\n` +
-      `• ФИО и группа для титульника: ${cfg.studentName} (${cfg.groupName})\n` +
+      `• Тариф: ${state.selectedPlan?.planTitle || "Практика Под ключ"} (${state.selectedPlan?.priceRub || 1490} ₽)\n` +
+      `• Тема: ${customTask}\n` +
+      `• Платформа: ${cfg.targetFramework}, тема: ${cfg.theme.name}\n` +
+      `• ФИО и группа: ${cfg.studentName} (${cfg.groupName})\n` +
       `• Срок: ${deadline}`;
     const preview = document.getElementById("ordPreviewText");
     if (preview) preview.value = text;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Wire sidebar commands
-    document.querySelectorAll(".wpf-cmd-btn").forEach((btn) => {
+    document.querySelectorAll(".wpf-nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeTab = btn.dataset.tab;
         renderSimulator();
@@ -529,11 +567,10 @@
     document.getElementById("btnBonus500")?.addEventListener("click", () => {
       const p = window.SDI_PRESETS[state.presetKey];
       state.balance += 500;
-      showToast(`+500 ${p.currencySymbol} начислено на баланс!`);
+      showToast(`+500 ${p.currencySymbol} добавлено на баланс!`);
       renderSimulator();
     });
 
-    // Top config inputs
     ["inpProjectName", "inpStudent", "inpGroup", "selFramework", "selTheme"].forEach((id) => {
       document.getElementById(id)?.addEventListener("input", () => {
         state.themeKey = document.getElementById("selTheme").value;
@@ -543,13 +580,11 @@
       });
     });
 
-    // Action buttons
     document.getElementById("btnDownloadZipHero")?.addEventListener("click", triggerZipDownload);
     document.getElementById("btnDownloadZipBar")?.addEventListener("click", triggerZipDownload);
     document.getElementById("btnOpenGostHero")?.addEventListener("click", triggerGostPreview);
     document.getElementById("btnOpenGostBar")?.addEventListener("click", triggerGostPreview);
 
-    // Pricing buttons
     document.querySelectorAll("[data-order-plan]").forEach((btn) => {
       btn.addEventListener("click", () => {
         openOrderModal(btn.dataset.orderPlan, btn.dataset.orderPrice);
@@ -567,7 +602,7 @@
     document.getElementById("btnCopyOrder")?.addEventListener("click", async () => {
       const txt = document.getElementById("ordPreviewText").value;
       await navigator.clipboard.writeText(txt);
-      showToast("Заявка скопирована в буфер обмена! Отправьте её исполнителю в Telegram.");
+      showToast("Текст заявки скопирован!");
     });
 
     loadPreset("rpg");
